@@ -1,0 +1,181 @@
+import React, { useState, useEffect, useRef } from "react";
+
+import { Card, CardContent } from "@/components/ui/card";
+
+import { Button } from "@/components/ui/button";
+
+import { Input } from "@/components/ui/input";
+
+// NOTE:
+
+// This is a client-side, temporary private chat demo.
+
+// - No backend, no storage, no network calls.
+
+// - Messages live only in browser memory and disappear on refresh/close.
+
+// - Privacy is local-only (good for quick mockups or demos).
+
+export default function TempPrivateChatPortal() {
+
+  const [roomCode, setRoomCode] = useState("");
+
+  const [joined, setJoined] = useState(false);
+
+  const [username, setUsername] = useState("");
+
+  const [message, setMessage] = useState("");
+
+  const [messages, setMessages] = useState([]);
+
+  const scrollRef = useRef(null);
+
+  useEffect(() => {
+
+    scrollRef.current?.scrollIntoView({ behavior: "smooth" });
+
+  }, [messages]);
+
+  const joinRoom = () => {
+
+    if (roomCode.trim() && username.trim()) {
+
+      setJoined(true);
+
+      setMessages((m) => [...m, { system: true, text: ${username} joined room ${roomCode} }]);
+
+    }
+
+  };
+
+  const sendMessage = () => {
+
+    if (!message.trim()) return;
+
+    setMessages((m) => [...m, { user: username, text: message }]);
+
+    setMessage("");
+
+  };
+
+  return (
+
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+
+      <Card className="w-full max-w-xl rounded-2xl shadow-md">
+
+        <CardContent className="p-6 space-y-4">
+
+          {!joined ? (
+
+            <>
+
+              <h1 className="text-xl font-semibold">Temporary Private Chat</h1>
+
+              <p className="text-sm text-gray-600">
+
+                Create or join a private room. Messages disappear when the page is closed.
+
+              </p>
+
+              <Input
+
+                placeholder="Your name"
+
+                value={username}
+
+                onChange={(e) => setUsername(e.target.value)}
+
+              />
+
+              <Input
+
+                placeholder="Room code (share privately)"
+
+                value={roomCode}
+
+                onChange={(e) => setRoomCode(e.target.value)}
+
+              />
+
+              <Button className="w-full" onClick={joinRoom}>
+
+                Enter Chat
+
+              </Button>
+
+            </>
+
+          ) : (
+
+            <>
+
+              <div className="flex items-center justify-between">
+
+                <h2 className="font-semibold">Room: {roomCode}</h2>
+
+                <Button variant="outline" size="sm" onClick={() => window.location.reload()}>
+
+                  Leave
+
+                </Button>
+
+              </div>
+
+              <div className="h-64 overflow-y-auto border rounded-xl p-3 space-y-2 bg-white">
+
+                {messages.map((msg, i) => (
+
+                  <div key={i} className={msg.system ? "text-center text-xs text-gray-500" : "text-sm"}>
+
+                    {msg.system ? msg.text : (
+
+                      <span><b>{msg.user}:</b> {msg.text}</span>
+
+                    )}
+
+                  </div>
+
+                ))}
+
+                <div ref={scrollRef} />
+
+              </div>
+
+              <div className="flex gap-2">
+
+                <Input
+
+                  placeholder="Type a message…"
+
+                  value={message}
+
+                  onChange={(e) => setMessage(e.target.value)}
+
+                  onKeyDown={(e) => e.key === "Enter" && sendMessage()}
+
+                />
+
+                <Button onClick={sendMessage}>Send</Button>
+
+              </div>
+
+              <p className="text-xs text-gray-500">
+
+                This chat is temporary and private to this browser session.
+
+              </p>
+
+            </>
+
+          )}
+
+        </CardContent>
+
+      </Card>
+
+    </div>
+
+  );
+
+}
